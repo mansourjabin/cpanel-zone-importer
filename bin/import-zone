@@ -1,0 +1,70 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * CLI script for importing DNS zone files into cPanel.
+ *
+ * Usage:
+ *   php bin/import-zone /path/to/zone.zone
+ *
+ * Environment variables:
+ *   CPANEL_HOST       - cPanel URL, e.g. "https://example.com:2083"
+ *   CPANEL_USERNAME   - cPanel username
+ *   CPANEL_PASSWORD   - cPanel password (optional if using token)
+ *   CPANEL_API_TOKEN  - cPanel API token (optional, preferred)
+ *   CPANEL_VERIFY_SSL - Set to "0" to skip SSL verification (default: "1")
+ */
+
+require_once __DIR__ . '/../src/CpanelDnsClient.php';
+require_once __DIR__ . '/../src/ZoneImporter.php';
+
+$cpanelConfig = [
+    'host'       => getenv('CPANEL_HOST') ?: '',
+    'username'   => getenv('CPANEL_USERNAME') ?: '',
+    'api_token'  => getenv('CPANEL_API_TOKEN') ?: null,
+    'password'   => getenv('CPANEL_PASSWORD') ?: null,
+    'verify_ssl' => getenv('CPANEL_VERIFY_SSL') === '0' ? false : true,
+];
+
+$zoneFilePath = null;
+if (!empty($argv[1])) {
+    $zoneFilePath = $argv[1];
+} else {
+    // Default to example file if available
+    $exampleFile = __DIR__ . '/../examples/sample.zone';
+    if (file_exists($exampleFile)) {
+        $zoneFilePath = $exampleFile;
+    } else {
+        fwrite(STDERR, "Usage: php bin/import-zone /path/to/zone.zone\n");
+        fwrite(STDERR, "Or set environment variables and provide a zone file path.\n");
+        exit(1);
+    }
+}
+
+if (empty($cpanelConfig['host']) || empty($cpanelConfig['username'])) {
+    fwrite(STDERR, "Error: CPANEL_HOST and CPANEL_USERNAME environment variables are required.\n");
+    exit(1);
+}
+
+if (empty($cpanelConfig['api_token']) && empty($cpanelConfig['password'])) {
+    fwrite(STDERR, "Error: Either CPANEL_API_TOKEN or CPANEL_PASSWORD must be set.\n");
+    exit(1);
+}
+
+$payload = ZoneImporter::importZoneIntoCpanel($cpanelConfig, $zoneFilePath);
+
+echo json_encode($payload, JSON_PRETTY_PRINT) . PHP_EOL;
+
+if (!empty($payload['error'])) {
+    exit(1);
+}
+
+// Exit with error code if any records failed
+foreach ($payload['results'] as $result) {
+    if (empty($result['success'])) {
+        exit(1);
+    }
+}
+
+exit(0);
+

@@ -1,0 +1,9 @@
+name,type,value,ttl
+example.com,A,192.0.2.10,3600
+www.example.com,A,192.0.2.20,3600
+api.example.com,A,192.0.2.30,3600
+blog.example.com,CNAME,www.example.com.,3600
+cdn.example.com,CNAME,api.example.com.,3600
+example.com,MX,10 mail.example.com.,3600
+example.com,TXT,"v=spf1 mx a ~all",3600
+

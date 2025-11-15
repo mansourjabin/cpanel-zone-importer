@@ -1,0 +1,26 @@
+$TTL 3600
+@       IN      SOA     ns1.example.com.      hostmaster.example.com. (
+                                                2025111003
+                                                86400
+                                                3600
+                                                1209600
+                                                86400 )
+
+example.com.           3600    IN      NS      ns1.example.com.
+example.com.           3600    IN      NS      ns2.example.com.
+
+; Sample records for example.com
+; NOTE: 192.0.2.0/24 is reserved for documentation (RFC 5737) and not routable
+
+example.com.           3600    IN      A       192.0.2.10
+www.example.com.       3600    IN      A       192.0.2.20
+api.example.com.       3600    IN      A       192.0.2.30
+
+blog.example.com.      3600    IN      CNAME   www.example.com.
+cdn.example.com.       3600    IN      CNAME   api.example.com.
+
+example.com.           3600    IN      MX      10 mail.example.com.
+mail.example.com.      3600    IN      A       192.0.2.40
+
+example.com.           3600    IN      TXT     "v=spf1 mx a ~all"
+

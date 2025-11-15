@@ -1,0 +1,39 @@
+{
+    "name": "cpanel-zone-importer/cpanel-zone-importer",
+    "description": "Import DNS zone files (BIND format) from Cloudflare, DirectAdmin, or any DNS provider into cPanel via API. Restores the missing 'Import Zone File' feature removed from modern cPanel versions.",
+    "type": "project",
+    "keywords": [
+        "cpanel",
+        "dns",
+        "zone",
+        "import",
+        "bind",
+        "cloudflare",
+        "directadmin",
+        "migration",
+        "dns-records"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "cPanel Zone Importer Contributors"
+        }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "autoload": {
+        "classmap": [
+            "src/"
+        ]
+    },
+    "bin": [
+        "bin/import-zone"
+    ],
+    "config": {
+        "optimize-autoloader": true
+    }
+}
+
